@@ -3,6 +3,7 @@ pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Pizza Store source code checked out from GitHub'
@@ -13,9 +14,17 @@ pipeline {
             steps {
                 sh '''
                     echo "Checking Jenkins build environment"
+
+                    echo "Java version:"
                     java -version
+
+                    echo "Maven version:"
                     mvn -version
+
+                    echo "Docker version:"
                     docker --version
+
+                    echo "Git version:"
                     git --version
                 '''
             }
@@ -25,15 +34,43 @@ pipeline {
             steps {
                 withEnv([
                     'JAVA_HOME=/usr/lib/jvm/java-22-amazon-corretto.x86_64',
-                    "PATH=/usr/lib/jvm/java-22-amazon-corretto.x86_64/bin:${env.PATH}"
+                    'PATH=/usr/lib/jvm/java-22-amazon-corretto.x86_64/bin:' + env.PATH
                 ]) {
                     dir('Online Pizza Ordering System - Eureka Server/online_pizza_ordering_system_springboot') {
                         sh '''
-                            echo "Building Pizza Store backend with Java 22"
+                            echo "Building Pizza Store backend"
+
                             java -version
                             mvn -version
+
                             mvn clean package -DskipTests
+
+                            echo "Backend JAR generated:"
                             ls -lh target/*.jar
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Frontend Build') {
+            steps {
+                withEnv([
+                    'PATH=/opt/node-v16.20.2/bin:' + env.PATH
+                ]) {
+                    dir('Online Pizza Ordering System - Eureka Server/online_pizza_ordering_system_angular') {
+                        sh '''
+                            echo "Building Pizza Store Angular frontend"
+
+                            node -v
+                            npm -v
+
+                            npm ci
+
+                            npm run build -- --configuration production
+
+                            echo "Frontend production build output:"
+                            ls -lh dist/angular6-springboot-client/
                         '''
                     }
                 }

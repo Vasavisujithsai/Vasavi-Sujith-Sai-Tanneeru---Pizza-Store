@@ -21,19 +21,19 @@ pipeline {
         }
 
         stage('Backend Build') {
-            environment {
-              JAVA_HOME = '/usr/lib/jvm/java-22-amazon-corretto.x86_64'
-              PATH+JAVA22 = '/usr/lib/jvm/java-22-amazon-corretto.x86_64/bin'
-               }  
-            steps {
-                dir('Online Pizza Ordering System - Eureka Server/online_pizza_ordering_system_springboot') {
-                    sh '''
-                        echo "Building Pizza Store backend with Java 22"
-                        java -version
-                        mvn clean package -DskipTests
-                        ls -lh target/*.jar
-                    '''
-                }
+    steps {
+        withEnv([
+            'JAVA_HOME=/usr/lib/jvm/java-22-amazon-corretto.x86_64',
+            "PATH=/usr/lib/jvm/java-22-amazon-corretto.x86_64/bin:${env.PATH}"
+        ]) {
+            dir('Online Pizza Ordering System - Eureka Server/online_pizza_ordering_system_springboot') {
+                sh '''
+                    echo "Building Pizza Store backend with Java 22"
+                    java -version
+                    mvn -version
+                    mvn clean package -DskipTests
+                    ls -lh target/*.jar
+                '''
             }
         }
     }

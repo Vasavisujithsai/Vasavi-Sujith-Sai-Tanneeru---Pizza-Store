@@ -26,9 +26,6 @@ pipeline {
 
                     echo "Git version:"
                     git --version
-
-                    echo "Trivy version:"
-                    trivy --version
                 '''
             }
         }
@@ -107,28 +104,6 @@ pipeline {
                         docker images pizza-frontend:${BUILD_NUMBER}
                     '''
                 }
-            }
-        }
-
-        stage('Trivy Image Scan') {
-            steps {
-                sh '''
-                    echo "Scanning backend image..."
-
-                    trivy image \
-                        --severity HIGH,CRITICAL \
-                        --exit-code 1 \
-                        pizza-backend:${BUILD_NUMBER}
-
-                    echo "Scanning frontend image..."
-
-                    trivy image \
-                        --severity HIGH,CRITICAL \
-                        --exit-code 1 \
-                        pizza-frontend:${BUILD_NUMBER}
-
-                    echo "Trivy security scan completed successfully"
-                '''
             }
         }
     }

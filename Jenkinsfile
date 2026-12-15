@@ -76,5 +76,36 @@ pipeline {
                 }
             }
         }
+
+        stage('Backend Docker Build') {
+            steps {
+                dir('Online Pizza Ordering System - Eureka Server/online_pizza_ordering_system_springboot') {
+                    sh '''
+                        echo "Building backend Docker image"
+
+                        docker build \
+                            -t pizza-backend:${BUILD_NUMBER} .
+
+                        docker images pizza-backend:${BUILD_NUMBER}
+                    '''
+                }
+            }
+        }
+
+        stage('Frontend Docker Build') {
+            steps {
+                dir('Online Pizza Ordering System - Eureka Server/online_pizza_ordering_system_angular') {
+                    sh '''
+                        echo "Building frontend Docker image"
+
+                        docker build \
+                            -t pizza-frontend:${BUILD_NUMBER} .
+
+                        docker images pizza-frontend:${BUILD_NUMBER}
+                    '''
+                }
+            }
+        }
     }
 }
+

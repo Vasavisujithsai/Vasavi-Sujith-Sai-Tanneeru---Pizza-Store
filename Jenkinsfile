@@ -26,6 +26,9 @@ pipeline {
 
                     echo "Git version:"
                     git --version
+
+                    echo "AWS CLI version:"
+                    aws --version
                 '''
             }
         }
@@ -104,6 +107,46 @@ pipeline {
                         docker images pizza-frontend:${BUILD_NUMBER}
                     '''
                 }
+            }
+        }
+
+        stage('Push Images to ECR') {
+            steps {
+                sh '''
+                    set -e
+
+                    AWS_REGION="us-east-1"
+                    ECR_REGISTRY="301142908948.dkr.ecr.us-east-1.amazonaws.com"
+
+                    echo "Logging in to AWS ECR"
+
+                    aws ecr get-login-password --region ${AWS_REGION} | \
+                    docker login \
+                        --username AWS \
+                        --password-stdin ${ECR_REGISTRY}
+
+                    echo "Tagging backend image"
+
+                    docker tag pizza-backend:${BUILD_NUMBER} \
+                        ${ECR_REGISTRY}/pizza-backend:${BUILD_NUMBER}
+
+                    echo "Pushing backend image"
+
+                    docker push \
+                        ${ECR_REGISTRY}/pizza-backend:${BUILD_NUMBER}
+
+                    echo "Tagging frontend image"
+
+                    docker tag pizza-frontend:${BUILD_NUMBER} \
+                        ${ECR_REGISTRY}/pizza-frontend:${BUILD_NUMBER}
+
+                    echo "Pushing frontend image"
+
+                    docker push \
+                        ${ECR_REGISTRY}/pizza-frontend:${BUILD_NUMBER}
+
+                    echo "Both images pushed successfully to ECR"
+                '''
             }
         }
     }

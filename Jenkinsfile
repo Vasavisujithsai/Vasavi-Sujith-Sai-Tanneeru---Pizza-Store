@@ -149,6 +149,24 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                    set -e
+
+                    echo "Deploying Pizza Store build ${BUILD_NUMBER}"
+
+                    ssh -i /var/lib/jenkins/.ssh/id_ed25519 \
+                        -o BatchMode=yes \
+                        -o StrictHostKeyChecking=yes \
+                        jenkins-deploy@172.31.12.200 \
+                        "sudo -n /opt/pizza-deploy/deploy.sh ${BUILD_NUMBER} ${BUILD_NUMBER}"
+
+                    echo "Kubernetes deployment completed successfully"
+                '''
+            }
+        }
     }
 }
 
